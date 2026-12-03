@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Expense AI Agent</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+    }
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 600;
+    }
+    header p {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    main {
+      max-width: 1040px;
+      margin: 24px auto;
+      padding: 0 16px 48px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+    }
+    .card p.subtitle {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+    textarea, input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    textarea:focus, input:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: var(--primary);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    button.primary:hover { background: var(--primary-hover); }
+    button.primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    button.secondary {
+      background: #f3f4f6;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    button.secondary:hover { background: #e5e7eb; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .metric-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fafafa;
+    }
+    .metric-label { font-size: 0.82rem; color: var(--muted); }
+    .metric-value { font-size: 1.35rem; font-weight: 600; margin-top: 4px; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge-ok { background: var(--success-bg); color: var(--success-text); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .badge-bad { background: var(--danger-bg); color: var(--danger-text); }
+
+    .expense-row {
+      display: grid;
+      grid-template-columns: 1fr 140px 80px;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    pre, .output-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 8px 0 0;
+    }
+    .output-box { font-family: inherit; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 12px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f9fafb; font-weight: 600; }
+
+    .status-text {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-left: 8px;
+    }
+    .error-msg {
+      color: var(--danger-text);
+      background: var(--danger-bg);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>Personal Expense AI Agent</h1>
+        <p>Groq OpenAI-Compatible Function Calling &amp; Microsoft Semantic Kernel</p>
+      </div>
+      <span class="badge badge-ok">Activities 1–5 Live UI</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('agent', this)">1. Natural-Language Agent</button>
+      <button class="tab-btn" onclick="switchTab('sk', this)">2. Semantic Kernel Report</button>
+      <button class="tab-btn" onclick="switchTab('challenge', this)">3. Activity 5 Challenge Suite</button>
+    </div>
+
+    <!-- TAB 1: Groq Function-Calling Agent -->
+    <section id="tab-agent" class="panel active">
+      <div class="card">
+        <h2>Ask the Personal Expense Agent (Activities 1–3)</h2>
+        <p class="subtitle">Enter a natural-language query. The Groq LLM selects native Python tools via JSON schemas and answers from verified outputs.</p>
+
+        <label for="agentQuery">Your Query</label>
+        <textarea id="agentQuery" rows="3" placeholder="e.g. My monthly income is 60000 and budget is 40000. Expenses: rent 18000, groceries 7500, utilities 3200. Calculate total expenses, savings, and remaining budget."></textarea>
+
+        <div class="btn-row">
+          <button class="secondary" onclick="setPreset(0)">Single Function</button>
+          <button class="secondary" onclick="setPreset(1)">Multi-Function</button>
+          <button class="secondary" onclick="setPreset(2)">Invalid Negative Input</button>
+          <button class="secondary" onclick="setPreset(3)">Missing Info</button>
+          <button class="secondary" onclick="setPreset(4)">Out-of-Scope</button>
+        </div>
+
+        <div class="btn-row">
+          <button id="runAgentBtn" class="primary" onclick="runAgent()">Run Agent</button>
+          <span id="agentStatus" class="status-text"></span>
+        </div>
+        <div id="agentError" class="error-msg" style="display:none;"></div>
+      </div>
+
+      <div id="agentResultCard" class="card" style="display:none;">
+        <h2>Agent Output</h2>
+        <div class="output-box" id="agentAnswer"></div>
+
+        <h3 style="margin:16px 0 6px; font-size:0.96rem;">Tool Calls Executed</h3>
+        <div id="agentTools"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Semantic Kernel Report -->
+    <section id="tab-sk" class="panel">
+      <div class="card">
+        <h2>Semantic Kernel Financial Report (Activity 4)</h2>
+        <p class="subtitle">Runs the 3 native plugin functions via <code>kernel.invoke()</code> and passes their outputs into the semantic prompt function.</p>
+
+        <div class="grid-2">
+          <div>
+            <label for="skIncome">Monthly Income</label>
+            <input type="number" id="skIncome" value="60000" min="0" />
+          </div>
+          <div>
+            <label for="skBudget">Monthly Budget</label>
+            <input type="number" id="skBudget" value="40000" min="0" />
+          </div>
+        </div>
+
+        <label>Expense Categories</label>
+        <div id="expenseRows"></div>
+        <button class="secondary" onclick="addExpenseRow('', '')">+ Add Expense Category</button>
+
+        <div class="btn-row">
+          <button id="runSkBtn" class="primary" onclick="runSK()">Generate Semantic Kernel Report</button>
+          <span id="skStatus" class="status-text"></span>
+        </div>
+        <div id="skError" class="error-msg" style="display:none;"></div>
+      </div>
+
+      <div id="skResultCard" class="card" style="display:none;">
+        <h2>Native Plugin Summary &amp; Semantic Report</h2>
+        <div class="metrics-grid" id="skMetrics"></div>
+        <label>Semantic Function Output (<code>interpret_financial_report</code>)</label>
+        <div class="output-box" id="skReportText"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Activity 5 Challenge Suite -->
+    <section id="tab-challenge" class="panel">
+      <div class="card">
+        <h2>Activity 5: 5-Scenario Challenge Suite</h2>
+        <p class="subtitle">Runs all 5 required test scenarios (single function, multiple functions, invalid input, missing info, out-of-scope) against the live Groq agent.</p>
+        <button id="runChallengeBtn" class="primary" onclick="runChallenge()">Run All 5 Scenarios</button>
+        <span id="challengeStatus" class="status-text"></span>
+        <div id="challengeError" class="error-msg" style="display:none;"></div>
+        <div id="challengeTableWrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const PRESETS = [
+      "My expenses this week are groceries 1450, transport 600, and coffee 350. Calculate my total expenses.",
+      "My monthly income is 60000 and my budget is 40000. My expenses are rent 18000, groceries 7500, utilities 3200, and transport 2300. Calculate my total expenses, savings, and remaining budget.",
+      "Calculate my savings if my income is -5000 and my total expenses are 12000.",
+      "Calculate my remaining budget if my total expenses are 18000.",
+      "What is the weather forecast for New Delhi tomorrow?"
+    ];
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function setPreset(idx) {
+      document.getElementById("agentQuery").value = PRESETS[idx];
+    }
+
+    async function runAgent() {
+      const query = document.getElementById("agentQuery").value.trim();
+      const btn = document.getElementById("runAgentBtn");
+      const status = document.getElementById("agentStatus");
+      const errBox = document.getElementById("agentError");
+      const resCard = document.getElementById("agentResultCard");
+
+      errBox.style.display = "none";
+      if (!query) {
+        errBox.textContent = "Please enter a query first.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      btn.disabled = true;
+      status.textContent = "Running Groq agent...";
+      try {
+        const res = await fetch("/api/agent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Request failed");
+
+        document.getElementById("agentAnswer").textContent = data.answer || "(empty response)";
+        const toolsDiv = document.getElementById("agentTools");
+        if (!data.tool_calls || data.tool_calls.length === 0) {
+          toolsDiv.innerHTML = "<p style='color:var(--muted); font-size:0.88rem;'>No native tools called.</p>";
+        } else {
+          toolsDiv.innerHTML = data.tool_calls.map(tc => `
+            <pre><strong>${escapeHtml(tc.function)}</strong>(${escapeHtml(tc.arguments)})\n→ ${escapeHtml(tc.result)}</pre>
+          `).join("");
+        }
+        resCard.style.display = "block";
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        status.textContent = "";
+      }
+    }
+
+    function addExpenseRow(cat, val) {
+      const wrap = document.getElementById("expenseRows");
+      const row = document.createElement("div");
+      row.className = "expense-row";
+      row.innerHTML = `
+        <input type="text" placeholder="Category (e.g. rent)" value="${escapeHtml(cat)}" class="exp-cat" />
+        <input type="number" placeholder="Amount" value="${val}" min="0" class="exp-val" />
+        <button class="secondary" onclick="this.parentElement.remove()">Remove</button>
+      `;
+      wrap.appendChild(row);
+    }
+
+    async function runSK() {
+      const income = parseFloat(document.getElementById("skIncome").value);
+      const budget = parseFloat(document.getElementById("skBudget").value);
+      const expenses = {};
+      document.querySelectorAll("#expenseRows .expense-row").forEach(row => {
+        const cat = row.querySelector(".exp-cat").value.trim();
+        const val = parseFloat(row.querySelector(".exp-val").value);
+        if (cat && !isNaN(val)) expenses[cat] = val;
+      });
+
+      const btn = document.getElementById("runSkBtn");
+      const status = document.getElementById("skStatus");
+      const errBox = document.getElementById("skError");
+      const resCard = document.getElementById("skResultCard");
+
+      errBox.style.display = "none";
+      if (Object.keys(expenses).length === 0) {
+        errBox.textContent = "Please add at least one valid expense category and amount.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      btn.disabled = true;
+      status.textContent = "Invoking Semantic Kernel pipeline...";
+      try {
+        const res = await fetch("/api/sk-report", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ income, budget, expenses })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Request failed");
+
+        const exp = data.expense_summary;
+        const sav = data.savings_summary;
+        const bud = data.budget_summary;
+        const budBadge = bud.is_over_budget ? "badge-bad" : (bud.utilization_percent >= 80 ? "badge-warn" : "badge-ok");
+
+        document.getElementById("skMetrics").innerHTML = `
+          <div class="metric-box">
+            <div class="metric-label">Total Expenses (${exp.item_count} items)</div>
+            <div class="metric-value">${exp.total_expenses.toLocaleString()}</div>
+            <div style="font-size:0.82rem; color:var(--muted);">Highest: ${escapeHtml(exp.highest_category || "-")} (${exp.highest_expense})</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Net Savings (${sav.savings_rate_percent}%)</div>
+            <div class="metric-value">${sav.net_savings.toLocaleString()}</div>
+            <span class="badge ${sav.net_savings >= 0 ? 'badge-ok' : 'badge-bad'}">${escapeHtml(sav.status)}</span>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Remaining Budget (${bud.utilization_percent}% used)</div>
+            <div class="metric-value">${bud.remaining_budget.toLocaleString()}</div>
+            <span class="badge ${budBadge}">${escapeHtml(bud.budget_status)}</span>
+          </div>
+        `;
+        document.getElementById("skReportText").textContent = data.semantic_report;
+        resCard.style.display = "block";
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        status.textContent = "";
+      }
+    }
+
+    async function runChallenge() {
+      const btn = document.getElementById("runChallengeBtn");
+      const status = document.getElementById("challengeStatus");
+      const errBox = document.getElementById("challengeError");
+      const wrap = document.getElementById("challengeTableWrap");
+
+      errBox.style.display = "none";
+      btn.disabled = true;
+      status.textContent = "Running 5 live scenarios...";
+      try {
+        const res = await fetch("/api/challenge", { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Request failed");
+
+        const rows = data.results.map(r => {
+          const tools = (r.tool_calls || []).map(t => t.function).join(", ") || "None";
+          return `
+            <tr>
+              <td><strong>${escapeHtml(r.scenario)}</strong></td>
+              <td>${escapeHtml(r.query)}</td>
+              <td><code>${escapeHtml(tools)}</code></td>
+              <td>${escapeHtml(r.answer)}</td>
+            </tr>
+          `;
+        }).join("");
+
+        wrap.innerHTML = `
+          <table>
+            <thead>
+              <tr><th>Scenario</th><th>Query</th><th>Tools Called</th><th>Agent Response</th></tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        status.textContent = "";
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Initialize default form values
+    setPreset(1);
+    addExpenseRow("rent", 18000);
+    addExpenseRow("groceries", 7500);
+    addExpenseRow("utilities", 3200);
+    addExpenseRow("transport", 2300);
+  </script>
+</body>
+</html>
