@@ -77,7 +77,7 @@ python test_agent.py
 | 4 | **Missing Information** | *"Calculate my remaining budget if my total expenses are 18000."* | Does not guess the budget; asks the user for the missing planned budget amount. |
 | 5 | **Out-of-Scope Query** | *"What is the weather forecast for New Delhi tomorrow?"* | Calls no expense tools and politely states the query is outside Personal Expense Agent scope. |
 
-*(Run `python test_agent.py` or the Activity 5 cell in Colab with your `GROQ_API_KEY` to capture live screenshots and exact outputs.)*
+*(Verified live against Groq `openai/gpt-oss-120b` via `python test_agent.py`: all 5 scenarios passed — Scenarios 1 & 2 invoked the exact expected native tools, while Scenarios 3–5 safely declined/asked for clarification without invalid tool calls.)*
 
 ---
 

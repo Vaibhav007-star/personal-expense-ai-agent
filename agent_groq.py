@@ -11,7 +11,7 @@ from openai import OpenAI
 from expense_tools import EXPENSE_TOOLS_SCHEMA, execute_tool
 
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
-DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile"
+DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
 
 SYSTEM_PROMPT = """You are a helpful, accurate Personal Expense Agent.
 You MUST use the provided tools to perform all expense, savings, and budget calculations.
@@ -51,7 +51,7 @@ def test_groq_connection(
             {"role": "user", "content": "Confirm that the Groq API connection is working."},
         ],
         temperature=0.0,
-        max_tokens=60,
+        max_tokens=300,
     )
     return (response.choices[0].message.content or "").strip()
 

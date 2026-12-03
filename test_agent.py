@@ -139,7 +139,10 @@ def run_challenge_scenarios() -> list[dict]:
 
 
 if __name__ == "__main__":
-    if os.getenv("GROQ_API_KEY"):
+    from dotenv import load_dotenv
+
+    load_dotenv()
+    if os.getenv("GROQ_API_KEY") and os.getenv("GROQ_API_KEY") != "your_groq_api_key_here":
         run_challenge_scenarios()
     else:
         print("GROQ_API_KEY not set. Running offline pytest suite instead...")
