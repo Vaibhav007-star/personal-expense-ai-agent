@@ -110,13 +110,3 @@ python test_agent.py
 
 8. **What limitations did you observe while using the free API?**
    Free-tier Groq API keys have rate limits (requests per minute and tokens per minute), occasional latency spikes under load, and require an active internet connection. Additionally, smaller open-weight models can occasionally struggle with complex multi-step tool chaining unless guided by clear system prompts and schemas.
-
----
-
-## Submission Checklist
-- [x] Folder created in Agentic AI GitHub repository
-- [x] Google Colab notebook (`Personal_Expense_Agent.ipynb`)
-- [x] `README.md` with architecture diagram, test cases, and reflection answers
-- [x] No API keys or `.env` files committed (`.gitignore` configured)
-- [ ] Run live Colab / `test_agent.py` with `GROQ_API_KEY` and add output screenshots
-- [ ] Add `preety@christuniversity.in` as GitHub collaborator and submit repo link + PDF report on Google Classroom
